@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园失物招领信息展示平台</title>
+<style>
+  :root{
+    --main:#2f6fed; --main-dark:#1f54c0; --bg:#f4f6fb; --card:#fff;
+    --text:#1f2430; --sub:#6b7280; --line:#e6e9f0;
+    --lost:#ef5b5b; --found:#25a56a; --done:#8b93a7;
+    --radius:14px; --shadow:0 4px 16px rgba(30,50,90,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{font-size:19px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .logo span{font-size:22px}
+  .nav-links{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+  .nav-links button{border:none;background:transparent;padding:7px 14px;border-radius:20px;cursor:pointer;font-size:14px;color:var(--sub);transition:.2s}
+  .nav-links button:hover{background:#eef2fd;color:var(--main)}
+  .nav-links button.active{background:var(--main);color:#fff;font-weight:600}
+  .btn{border:none;border-radius:22px;padding:9px 20px;font-size:14px;cursor:pointer;transition:.2s;font-weight:600}
+  .btn-primary{background:var(--main);color:#fff}
+  .btn-primary:hover{background:var(--main-dark)}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--main);color:var(--main)}
+  .hero{max-width:1120px;margin:0 auto;padding:44px 20px 26px;text-align:center}
+  .hero h1{font-size:34px;letter-spacing:1px}
+  .hero p{color:var(--sub);margin-top:10px;font-size:15px}
+  .stats{display:flex;justify-content:center;gap:14px;margin-top:24px;flex-wrap:wrap}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 24px;box-shadow:var(--shadow);min-width:120px}
+  .stat b{display:block;font-size:24px;color:var(--main)}
+  .stat i{font-style:normal;font-size:12px;color:var(--sub)}
+  main{max-width:1120px;margin:0 auto;padding:0 20px 60px}
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0 22px}
+  .search-box{flex:1;min-width:220px;position:relative}
+  .search-box input{width:100%;padding:11px 14px 11px 38px;border:1px solid var(--line);border-radius:22px;font-size:14px;background:#fff;outline:none}
+  .search-box input:focus{border-color:var(--main);box-shadow:0 0 0 3px rgba(47,111,237,.12)}
+  .search-box::before{content:"🔍";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.6}
+  select{padding:10px 12px;border:1px solid var(--line);border-radius:22px;background:#fff;font-size:14px;outline:none;cursor:pointer;color:var(--text)}
+  select:focus{border-color:var(--main)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{padding:7px 16px;border-radius:20px;background:#fff;border:1px solid var(--line);cursor:pointer;font-size:13px;color:var(--sub)}
+  .tab.on{border-color:var(--main);color:var(--main);font-weight:600;background:#eef4ff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;transition:.2s;cursor:pointer}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(30,50,90,.13)}
+  .card-top{display:flex;align-items:center;gap:8px}
+  .badge{font-size:11px;padding:3px 10px;border-radius:12px;color:#fff;font-weight:600}
+  .b-lost{background:var(--lost)} .b-found{background:var(--found)} .b-done{background:var(--done)}
+  .card h3{font-size:16px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .desc{font-size:13px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
+  .meta{font-size:12px;color:var(--sub);display:flex;flex-direction:column;gap:3px}
+  .meta div{display:flex;align-items:center;gap:6px}
+  .card-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:10px;font-size:12px;color:var(--sub)}
+  .empty{text-align:center;color:var(--sub);padding:60px 0;grid-column:1/-1}
+  .empty span{font-size:44px;display:block;margin-bottom:12px}
+  .mask{position:fixed;inset:0;background:rgba(20,26,40,.5);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .mask.show{display:flex}
+  .modal{background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:26px;animation:pop .22s ease}
+  @keyframes pop{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+  .modal h2{font-size:19px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+  .modal h2 em{cursor:pointer;font-style:normal;font-size:22px;color:var(--sub);line-height:1}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .field label i{color:var(--lost);font-style:normal}
+  .field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;outline:none;background:#fff}
+  .field input:focus,.field textarea:focus{border-color:var(--main);box-shadow:0 0 0 3px rgba(47,111,237,.1)}
+  .field textarea{resize:vertical;min-height:80px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .radio-group{display:flex;gap:10px}
+  .radio-group label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font-weight:500;margin:0;transition:.2s}
+  .radio-group input{display:none}
+  .radio-group input:checked + span{font-weight:700}
+  .radio-group label:has(input:checked){border-color:var(--main);background:#eef4ff;color:var(--main)}
+  .err{color:var(--lost);font-size:12px;margin-top:4px;display:none}
+  .modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+  .detail-line{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .detail-line b{min-width:74px;color:var(--sub);font-weight:500}
+  .tip{background:#fff8e6;border:1px solid #ffe3a3;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#8a6100;margin-top:14px}
+  footer{text-align:center;color:var(--sub);font-size:12.5px;padding:24px 20px 34px;border-top:1px solid var(--line);background:#fff}
+  .notice{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .notice h3{margin:16px 0 6px;font-size:15px;color:var(--main)}
+  .notice ol,.notice ul{padding-left:22px;font-size:14px;color:#3d4453}
+  .notice li{margin:5px 0}
+  .toast{position:fixed;left:50%;bottom:38px;transform:translateX(-50%) translateY(20px);background:#28303f;color:#fff;padding:11px 22px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:200}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  @media(max-width:600px){.hero h1{font-size:25px}.row2{grid-template-columns:1fr}.nav-links{order:3;width:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="logo"><span>🎒</span>校园失物招领平台</div>
+    <nav class="nav-links">
+      <button data-page="home" class="active">首页</button>
+      <button data-page="notice">使用须知</button>
+      <button data-page="mine">我的发布</button>
+    </nav>
+    <button class="btn btn-primary" onclick="openForm()">＋ 发布信息</button>
+  </div>
+</header>
+<div class="hero">
+  <h1>丢了别慌，拾了别藏</h1>
+  <p>全校共享的失物招领信息板 · 让每一件物品都能回家</p>
+  <div class="stats">
+    <div class="stat"><b id="s-total">0</b><i>累计信息</i></div>
+    <div class="stat"><b id="s-lost">0</b><i>寻物启事</i></div>
+    <div class="stat"><b id="s-found">0</b><i>拾物招领</i></div>
+    <div class="stat"><b id="s-done">0</b><i>已归还</i></div>
+  </div>
+</div>
+<main>
+  <section id="page-home">
+    <div class="toolbar">
+      <div class="search-box"><input id="kw" type="text" placeholder="搜索物品名称、地点、描述关键词…"></div>
+      <select id="f-cat"><option value="">全部分类</option><option>证件卡类</option><option>电子设备</option><option>钥匙</option><option>衣物饰品</option><option>书籍文具</option><option>钱包现金</option><option>其他</option></select>
+      <select id="f-place"><option value="">全部地点</option><option>教学楼</option><option>图书馆</option><option>宿舍区</option><option>食堂</option><option>操场体育馆</option><option>校门口/校车</option><option>其他</option></select>
+      <select id="f-sort"><option value="new">最新发布</option><option value="old">最早发布</option></select>
+    </div>
+    <div class="tabs" style="margin-bottom:18px"><div class="tab on" data-type="">全部</div><div class="tab" data-type="lost">🔴 寻物启事</div><div class="tab" data-type="found">🟢 拾物招领</div><div class="tab" data-type="done">⚪ 已归还</div></div>
+    <div class="grid" id="list"></div>
+  </section>
+  <section id="page-notice" style="display:none">
+    <div class="notice">
+      <h2>平台使用须知</h2>
+      <h3>一、发布规范</h3>
+      <ol><li>发布前请先用关键词搜索，确认物品未被他人登记，避免重复信息。</li><li>标题写清“物品名称＋丢失/拾获地点”，例如“图书馆三楼丢失黑色蓝牙耳机”。</li><li><b>拾物招领不要公开物品的独有特征</b>（如划痕、内含证件姓名、金额），留作认领核验依据。</li><li>联系电话建议使用可临时更换的号码或校内短号，注意个人隐私保护。</li></ol>
+      <h3>二、认领流程</h3>
+      <ol><li>联系发布人，说明物品特征、丢失时间与地点进行核对。</li><li>贵重物品（手机、电脑、钱包、证件）建议前往<b>保卫处 / 学生服务中心失物柜</b>当面交接。</li><li>交接完成后，请发布人回到平台将该条信息标记为“已归还”。</li></ol>
+      <h3>三、注意事项</h3>
+      <ul><li>严禁发布虚假、恶搞或涉及他人隐私的信息，违规内容将被删除并通报。</li><li>平台仅提供信息展示与匹配，不承担物品保管与交易责任。</li><li>捡到现金、银行卡、身份证等，请第一时间上交保卫处，勿自行保管。</li><li>本演示版本数据保存在你自己的浏览器中，清除缓存会导致数据丢失。</li></ul>
+      <div class="tip">💡 常见失物集中点：图书馆服务台、各教学楼值班室、食堂收银台、宿舍楼管阿姨处、校医院前台、体育场馆管理室。</div>
+    </div>
+  </section>
+  <section id="page-mine" style="display:none">
+    <div class="toolbar"><div class="search-box"><input id="mycode" type="text" placeholder="输入你的发布码（发布成功后生成，用于管理自己的信息）"></div><button class="btn btn-ghost" onclick="renderMine()">查询</button></div>
+    <div class="grid" id="mylist"></div>
+  </section>
+</main>
+<footer>校园失物招领信息展示平台 · 本页面为前端演示版本，数据存储于浏览器本地 localStorage</footer>
+<div class="mask" id="mask-form">
+  <div class="modal">
+    <h2 id="form-title">发布失物招领信息<em onclick="closeModal('mask-form')">×</em></h2>
+    <form id="form" onsubmit="return submitForm(event)">
+      <div class="field"><label>信息类型<i>*</i></label><div class="radio-group"><label><input type="radio" name="type" value="lost" checked><span>🔴 我丢了东西</span></label><label><input type="radio" name="type" value="found"><span>🟢 我捡到东西</span></label></div></div>
+      <div class="field"><label>物品名称<i>*</i></label><input name="title" maxlength="40" placeholder="如：黑色保温杯 / 学生证一张"><div class="err">请填写物品名称</div></div>
+      <div class="row2"><div class="field"><label>物品分类<i>*</i></label><select name="cat"><option value="">请选择</option><option>证件卡类</option><option>电子设备</option><option>钥匙</option><option>衣物饰品</option><option>书籍文具</option><option>钱包现金</option><option>其他</option></select><div class="err">请选择分类</div></div><div class="field"><label>地点区域<i>*</i></label><select name="place"><option value="">请选择</option><option>教学楼</option><option>图书馆</option><option>宿舍区</option><option>食堂</option><option>操场体育馆</option><option>校门口/校车</option><option>其他</option></select><div class="err">请选择地点</div></div></div>
+      <div class="row2"><div class="field"><label>详细位置</label><input name="spot" maxlength="30" placeholder="如：三教 402 教室"></div><div class="field"><label>丢失/拾获日期<i>*</i></label><input name="date" type="date"><div class="err">请选择日期</div></div></div>
+      <div class="field"><label>详细描述<i>*</i></label><textarea name="desc" maxlength="300" placeholder="描述外观特征、数量、内含物品等。招领信息请勿透露独有特征，用于认领核验。"></textarea><div class="err">请填写描述（至少 5 个字）</div></div>
+      <div class="row2"><div class="field"><label>联系人<i>*</i></label><input name="name" maxlength="12" placeholder="如：李同学 / 图书馆前台"><div class="err">请填写联系人</div></div><div class="field"><label>联系方式<i>*</i></label><input name="contact" maxlength="30" placeholder="手机号 / 微信号 / 分机号"><div class="err">请填写联系方式</div></div></div>
+      <div class="modal-foot"><button type="button" class="btn btn-ghost" onclick="closeModal('mask-form')">取消</button><button type="submit" class="btn btn-primary">确认发布</button></div>
+    </form>
+  </div>
+</div>
+<div class="mask" id="mask-detail"><div class="modal" id="detail-body"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='campus_lnf_v1', CODE='lnf_mycode';
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||seed();
+let filter={type:'',kw:'',cat:'',place:'',sort:'new'}, editId=null;
+function seed(){
+  const t=Date.now(), d=n=>new Date(t-n*864e5).toISOString().slice(0,10);
+  const arr=[
+    {id:1,type:'found',title:'黑色无线蓝牙耳机一只',cat:'电子设备',place:'图书馆',spot:'三楼自习区靠窗座位',date:d(0),desc:'在图书馆三楼自习区座椅下拾获，已交至图书馆一楼服务台，请失主携带充电仓前来核对认领。',name:'图书馆服务台',contact:'0731-8888xxxx',status:'open',time:t-36e5},
+    {id:2,type:'lost',title:'蓝色学生证（含校园卡）',cat:'证件卡类',place:'食堂',spot:'第二食堂一楼',date:d(1),desc:'中午在第二食堂用餐后遗失蓝色卡套学生证，内有校园卡和一张银行卡，证件对我很重要，恳请拾到者联系，必有酬谢。',name:'王同学',contact:'138****6621',status:'open',time:t-9e7},
+    {id:3,type:'found',title:'一串钥匙（3把+小熊挂件）',cat:'钥匙',place:'操场体育馆',spot:'塑胶跑道东侧看台',date:d(1),desc:'傍晚在操场看台捡到一串钥匙，带卡通小熊挂饰。已交至体育馆管理室，可前往描述细节认领。',name:'体育馆管理室',contact:'分机 2207',status:'open',time:t-1.2e8},
+    {id:4,type:'lost',title:'灰色保温杯（杯身有贴纸）',cat:'其他',place:'教学楼',spot:'三教 402',date:d(2),desc:'上周三下午在三教402上完课后忘记带走，杯身贴了一张动漫贴纸，杯盖有轻微磕碰痕迹。',name:'陈同学',contact:'微信 chen_2025',status:'open',time:t-2e8},
+    {id:5,type:'found',title:'高等数学教材一本',cat:'书籍文具',place:'教学楼',spot:'一教阶梯教室',date:d(4),desc:'课桌抽屉内发现一本高数教材，扉页写有姓名，暂由班长保管，请同学联系认领。',name:'一教值班室',contact:'分机 1103',status:'done',time:t-4e8},
+    {id:6,type:'lost',title:'黑色雨伞（长柄）',cat:'其他',place:'宿舍区',spot:'6栋楼下伞架',date:d(5),desc:'雨天把伞放在宿舍楼伞架后不见了，伞柄处有一道划痕，普通长柄黑伞，希望能找回。',name:'刘同学',contact:'159****3390',status:'open',time:t-4.6e8}
+  ]; localStorage.setItem(KEY,JSON.stringify(arr)); return arr;
+}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const typeInfo=t=>t==='lost'?{n:'寻物启事',c:'b-lost'}:t==='found'?{n:'拾物招领',c:'b-found'}:{n:'已归还',c:'b-done'};
+const ago=t=>{const m=(Date.now()-t)/6e4;return m<1?'刚刚':m<60?Math.floor(m)+'分钟前':m<1440?Math.floor(m/60)+'小时前':Math.floor(m/1440)+'天前'};
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
+function stats(){const done=data.filter(x=>x.status==='done').length;document.getElementById('s-total').textContent=data.length;document.getElementById('s-lost').textContent=data.filter(x=>x.type==='lost'&&x.status!=='done').length;document.getElementById('s-found').textContent=data.filter(x=>x.type==='found'&&x.status!=='done').length;document.getElementById('s-done').textContent=done}
+function cardHtml(x,mine){
+  const t=typeInfo(x.status==='done'?'done':x.type);
+  return `<div class="card" onclick="openDetail(${x.id})"><div class="card-top"><span class="badge ${t.c}">${t.n}</span><span class="badge" style="background:#eef1f7;color:#5a6274">${esc(x.cat)}</span></div><h3>${esc(x.title)}</h3><div class="desc">${esc(x.desc)}</div><div class="meta"><div>📍 ${esc(x.place)}${x.spot?' · '+esc(x.spot):''}</div><div>📅 ${esc(x.date)}</div></div><div class="card-foot"><span>👤 ${esc(x.name)}</span><span>${ago(x.time)}</span></div>${mine?`<div style="display:flex;gap:8px;margin-top:10px">${x.status!=='done'?`<button class="btn btn-ghost" style="flex:1;padding:6px" onclick="event.stopPropagation();markDone(${x.id})">标记已归还</button>`:''}<button class="btn btn-ghost" style="flex:1;padding:6px" onclick="event.stopPropagation();editItem(${x.id})">编辑</button><button class="btn btn-ghost" style="padding:6px 10px;color:var(--lost)" onclick="event.stopPropagation();delItem(${x.id})">删除</button></div>`:''}</div>`;
+}
+function render(){
+  const kw=filter.kw.trim().toLowerCase();
+  let r=data.filter(x=>{if(filter.type==='done'&&x.status!=='done')return false;if(filter.type&&filter.type!=='done'&&x.type!==filter.type)return false;if(filter.cat&&x.cat!==filter.cat)return false;if(filter.place&&x.place!==filter.place)return false;if(kw){const s=(x.title+x.desc+x.place+x.spot+x.cat+x.name).toLowerCase();if(!s.includes(kw))return false}return true}).sort((a,b)=>filter.sort==='new'?b.time-a.time:a.time-b.time);
+  document.getElementById('list').innerHTML=r.length?r.map(x=>cardHtml(x,false)).join(''):`<div class="empty"><span>🔍</span>没有找到匹配的信息<br>换个关键词试试，或点击右上方“发布信息”</div>`; stats();
+}
+function renderMine(){const code=document.getElementById('mycode').value.trim();const my=code?data.filter(x=>x.code===code):[];document.getElementById('mylist').innerHTML=code?(my.length?my.sort((a,b)=>b.time-a.time).map(x=>cardHtml(x,true)).join(''):`<div class="empty"><span>📭</span>该发布码下暂无信息，请核对后重试</div>`):`<div class="empty"><span>🔑</span>请输入发布码查看并管理你发布的信息<br>发布码在发布成功时显示，请妥善保存</div>`}
+function openDetail(id){
+  const x=data.find(i=>i.id===id);if(!x)return;const t=typeInfo(x.status==='done'?'done':x.type);
+  document.getElementById('detail-body').innerHTML=`<h2><span class="badge ${t.c}" style="font-size:12px">${t.n}</span><em onclick="closeModal('mask-detail')">×</em></h2><h3 style="font-size:19px;margin-bottom:14px">${esc(x.title)}</h3><div class="detail-line"><b>物品分类</b><span>${esc(x.cat)}</span></div><div class="detail-line"><b>地点区域</b><span>${esc(x.place)}${x.spot?' · '+esc(x.spot):''}</span></div><div class="detail-line"><b>日期</b><span>${esc(x.date)}</span></div><div class="detail-line"><b>详细描述</b><span style="flex:1">${esc(x.desc)}</span></div><div class="detail-line"><b>联系人</b><span>${esc(x.name)}</span></div><div class="detail-line"><b>联系方式</b><span style="color:var(--main);font-weight:600">${esc(x.contact)}</span></div><div class="detail-line" style="border:none"><b>发布时间</b><span>${new Date(x.time).toLocaleString('zh-CN')}（${ago(x.time)}）</span></div><div class="tip">⚠️ 认领提醒：请核对物品特征后再交接；贵重物品建议前往保卫处或学生服务中心当面领取，谨防冒领。</div><div class="modal-foot"><button class="btn btn-ghost" onclick="copyContact('${esc(x.contact).replace(/'/g,"\\'")}')">复制联系方式</button><button class="btn btn-primary" onclick="closeModal('mask-detail')">关闭</button></div>`;openModal('mask-detail');
+}
+function copyContact(c){navigator.clipboard?.writeText(c).then(()=>toast('联系方式已复制')).catch(()=>toast(c))}
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function openForm(){editId=null;document.getElementById('form-title').firstChild.textContent='发布失物招领信息';const f=document.getElementById('form');f.reset();f.date.value=new Date().toISOString().slice(0,10);f.querySelectorAll('.err').forEach(e=>e.style.display='none');openModal('mask-form')}
+function editItem(id){const x=data.find(i=>i.id===id);if(!x)return;const code=prompt('请输入该条信息的发布码以验证身份：');if(!code)return;if(code.trim()!==x.code){toast('发布码不正确');return}editId=id;document.getElementById('form-title').firstChild.textContent='编辑信息';const f=document.getElementById('form');f.type.value=x.type;f.title.value=x.title;f.cat.value=x.cat;f.place.value=x.place;f.spot.value=x.spot||'';f.date.value=x.date;f.desc.value=x.desc;f.name.value=x.name;f.contact.value=x.contact;openModal('mask-form')}
+function submitForm(e){
+  e.preventDefault();const f=e.target,v=k=>f[k].value.trim(),need=[['title',v('title').length>0],['cat',!!v('cat')],['place',!!v('place')],['date',!!v('date')],['desc',v('desc').length>=5],['name',!!v('name')],['contact',!!v('contact')]];let ok=true;
+  need.forEach(([n,pass])=>{const el=f[n].closest('.field').querySelector('.err');el.style.display=pass?'none':'block';if(!pass)ok=false});if(!ok){toast('请完善标红的必填项');return false}
+  const obj={type:v('type'),title:v('title'),cat:v('cat'),place:v('place'),spot:v('spot'),date:v('date'),desc:v('desc'),name:v('name'),contact:v('contact')};
+  if(editId){Object.assign(data.find(i=>i.id===editId),obj);toast('修改已保存')}else{const code=Math.random().toString(36).slice(2,8).toUpperCase();data.unshift({id:Date.now(),...obj,status:'open',time:Date.now(),code});localStorage.setItem(CODE,code);setTimeout(()=>alert('发布成功！\n\n你的发布码是：'+code+'\n\n请截图保存，用于在「我的发布」中编辑、删除或标记已归还。'),50);toast('发布成功')}
+  save();closeModal('mask-form');render();renderMine();return false;
+}
+function markDone(id){if(!confirm('确认该物品已归还/认领完成？'))return;data.find(i=>i.id===id).status='done';save();render();renderMine();toast('已标记为归还完成 🎉')}
+function delItem(id){if(!confirm('确认删除这条信息？删除后不可恢复。'))return;data=data.filter(i=>i.id!==id);save();render();renderMine();toast('已删除')}
+document.querySelectorAll('.nav-links button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav-links button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['home','notice','mine'].forEach(p=>document.getElementById('page-'+p).style.display=p===b.dataset.page?'':'none');if(b.dataset.page==='mine'){document.getElementById('mycode').value=localStorage.getItem(CODE)||'';renderMine()}});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');filter.type=t.dataset.type;render()});
+let timer;document.getElementById('kw').oninput=e=>{clearTimeout(timer);timer=setTimeout(()=>{filter.kw=e.target.value;render()},200)};
+document.getElementById('f-cat').onchange=e=>{filter.cat=e.target.value;render()};document.getElementById('f-place').onchange=e=>{filter.place=e.target.value;render()};document.getElementById('f-sort').onchange=e=>{filter.sort=e.target.value;render()};
+document.querySelectorAll('.mask').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('show')});document.onkeydown=e=>{if(e.key==='Escape')document.querySelectorAll('.mask').forEach(m=>m.classList.remove('show'))};
+render();
+</script>
+</body>
+</html>
